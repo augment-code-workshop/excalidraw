@@ -140,6 +140,10 @@ export class AnimatedTrail implements Trail {
     return this.currentTrail;
   }
 
+  get pastTrailsCount() {
+    return this.pastTrails.length;
+  }
+
   clearTrails() {
     this.pastTrails = [];
     this.currentTrail = undefined;

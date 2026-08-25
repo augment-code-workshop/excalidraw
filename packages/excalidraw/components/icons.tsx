@@ -2052,6 +2052,22 @@ export const laserPointerToolIcon = createIcon(
   20,
 );
 
+// custom persistent annotation pen with a freehand trail
+export const annotationToolIcon = createIcon(
+  <g strokeWidth="1.25">
+    <path d="m12.75 2.75 4.5 4.5L8.5 16H4v-4.5z" />
+    <path d="m11.25 4.25 4.5 4.5M3 18c2-2 3.5-2 5 0s3 2 5 0 3.5-2 5 0" />
+  </g>,
+  {
+    width: 20,
+    height: 20,
+    fill: "none",
+    stroke: "currentColor",
+    strokeLinecap: "round",
+    strokeLinejoin: "round",
+  },
+);
+
 export const MagicIcon = createIcon(
   <g stroke="currentColor" fill="none">
     <path stroke="none" d="M0 0h24v24H0z" />

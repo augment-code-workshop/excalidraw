@@ -9,14 +9,23 @@ import type { Trail } from "./animatedTrail";
 import type App from "./components/App";
 import type { SocketId } from "./types";
 
+type LocalTrailType = "laser" | "annotation";
+
 export class LaserTrails implements Trail {
   public localTrail: AnimatedTrail;
+  public annotationTrail: AnimatedTrail;
   private collabTrails = new Map<SocketId, AnimatedTrail>();
   private container?: SVGSVGElement;
 
   constructor(private app: App) {
     this.localTrail = new AnimatedTrail(app, {
       ...this.getTrailOptions(),
+      fill: () => DEFAULT_LASER_COLOR,
+    });
+    this.annotationTrail = new AnimatedTrail(app, {
+      simplify: 0,
+      streamline: 0.4,
+      sizeMapping: () => 1,
       fill: () => DEFAULT_LASER_COLOR,
     });
   }
@@ -42,25 +51,40 @@ export class LaserTrails implements Trail {
     } as Partial<LaserPointerOptions>;
   }
 
-  startPath(x: number, y: number): void {
-    this.localTrail.startPath(x, y);
+  private getLocalTrail(type: LocalTrailType) {
+    return type === "annotation" ? this.annotationTrail : this.localTrail;
   }
 
-  addPointToPath(x: number, y: number): void {
-    this.localTrail.addPointToPath(x, y);
+  startPath(x: number, y: number, type: LocalTrailType = "laser"): void {
+    this.getLocalTrail(type).startPath(x, y);
   }
 
-  endPath(): void {
-    this.localTrail.endPath();
+  addPointToPath(x: number, y: number, type: LocalTrailType = "laser"): void {
+    this.getLocalTrail(type).addPointToPath(x, y);
+  }
+
+  endPath(type?: LocalTrailType): void {
+    if (type) {
+      this.getLocalTrail(type).endPath();
+    } else {
+      this.localTrail.endPath();
+      this.annotationTrail.endPath();
+    }
+  }
+
+  clearAnnotations(): void {
+    this.annotationTrail.clearTrails();
   }
 
   start(container: SVGSVGElement) {
     this.container = container;
     this.localTrail.start(container);
+    this.annotationTrail.start(container);
   }
 
   stop() {
     this.localTrail.stop();
+    this.annotationTrail.stop();
     this.stopCollabTrails();
     this.container = undefined;
   }

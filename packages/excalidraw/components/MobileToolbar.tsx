@@ -29,6 +29,8 @@ import {
   frameToolIcon,
   EmbedIcon,
   laserPointerToolIcon,
+  annotationToolIcon,
+  TrashIcon,
   drawShapeToolIcon,
   bucketFillIcon,
   mermaidLogoIcon,
@@ -76,6 +78,7 @@ export const MobileToolbar = ({ app, setAppState }: MobileToolbarProps) => {
   const frameToolSelected = activeTool.type === "frame";
   const drawShapeToolSelected = activeTool.type === "autoshape";
   const laserToolSelected = activeTool.type === "laser";
+  const annotationToolSelected = activeTool.type === "annotation";
   const embeddableToolSelected = activeTool.type === "embeddable";
   const bucketFillToolSelected = activeTool.type === "bucketfill";
 
@@ -117,6 +120,7 @@ export const MobileToolbar = ({ app, setAppState }: MobileToolbarProps) => {
       "frame",
       "embeddable",
       "laser",
+      "annotation",
       "bucketfill",
       "magicframe",
     ] as const
@@ -141,6 +145,8 @@ export const MobileToolbar = ({ app, setAppState }: MobileToolbarProps) => {
       ? EmbedIcon
       : activeTool.type === "laser"
       ? laserPointerToolIcon
+      : activeTool.type === "annotation"
+      ? annotationToolIcon
       : activeTool.type === "bucketfill"
       ? bucketFillIcon
       : activeTool.type === "magicframe"
@@ -318,6 +324,22 @@ export const MobileToolbar = ({ app, setAppState }: MobileToolbarProps) => {
             disabled={isToolButtonDisabled(app, "laser")}
           >
             {t("toolBar.laser")}
+          </DropdownMenu.Item>
+          <DropdownMenu.Item
+            onSelect={() => app.setActiveTool({ type: "annotation" })}
+            icon={annotationToolIcon}
+            data-testid="toolbar-annotation"
+            selected={annotationToolSelected}
+            disabled={isToolButtonDisabled(app, "annotation")}
+          >
+            {t("toolBar.annotation")}
+          </DropdownMenu.Item>
+          <DropdownMenu.Item
+            onSelect={() => app.laserTrails.clearAnnotations()}
+            icon={TrashIcon}
+            data-testid="clear-annotations"
+          >
+            {t("toolBar.clearAnnotations")}
           </DropdownMenu.Item>
           <DropdownMenu.Item
             onSelect={() => app.setActiveTool({ type: "bucketfill" })}

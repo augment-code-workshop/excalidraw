@@ -996,6 +996,9 @@ class App extends React.Component<AppProps, AppState> {
     if (tool === "laser") {
       return tools?.laser === true;
     }
+    if (tool === "annotation") {
+      return tools?.annotation === true;
+    }
     if (tool === "custom") {
       return tools?.custom === true;
     }
@@ -1029,6 +1032,7 @@ class App extends React.Component<AppProps, AppState> {
     }
     return (
       this.state.activeTool.type === "laser" ||
+      this.state.activeTool.type === "annotation" ||
       this.state.activeTool.type === "custom"
     );
   }
@@ -1496,6 +1500,7 @@ class App extends React.Component<AppProps, AppState> {
       isIframeLikeElement(hitElement) &&
       (this.state.viewModeEnabled ||
         this.state.activeTool.type === "laser" ||
+        this.state.activeTool.type === "annotation" ||
         this.isIframeLikeElementCenter(
           hitElement,
           moveEvent,
@@ -1524,7 +1529,12 @@ class App extends React.Component<AppProps, AppState> {
       // panning
       isHoldingSpace ||
       // wrong tool
-      !oneOf(this.state.activeTool.type, ["laser", "selection", "lasso"])
+      !oneOf(this.state.activeTool.type, [
+        "laser",
+        "annotation",
+        "selection",
+        "lasso",
+      ])
     ) {
       return false;
     }
@@ -1570,6 +1580,7 @@ class App extends React.Component<AppProps, AppState> {
       isIframeLikeElement(hitElement) &&
       (this.state.viewModeEnabled ||
         this.state.activeTool.type === "laser" ||
+        this.state.activeTool.type === "annotation" ||
         this.isIframeLikeElementCenter(
           hitElement,
           this.lastPointerUpEvent,
@@ -2327,7 +2338,8 @@ class App extends React.Component<AppProps, AppState> {
           this.state.newElement ||
           this.state.selectedElementsAreBeingDragged ||
           this.state.resizingElement ||
-          (this.state.activeTool.type === "laser" &&
+          ((this.state.activeTool.type === "laser" ||
+            this.state.activeTool.type === "annotation") &&
             // technically we can just test on this once we make it more safe
             this.state.cursorButton === "down");
 
@@ -5523,7 +5535,10 @@ class App extends React.Component<AppProps, AppState> {
       ) {
         const shape = findShapeByKey(event.key, this, event.shiftKey);
 
-        if (this.state.viewModeEnabled && !oneOf(shape, ["laser", "hand"])) {
+        if (
+          this.state.viewModeEnabled &&
+          !oneOf(shape, ["laser", "annotation", "hand"])
+        ) {
           return;
         }
 
@@ -5562,7 +5577,8 @@ class App extends React.Component<AppProps, AppState> {
             this.bucketFill.cycleBackgroundColor();
           } else if (
             shape === "lasso" &&
-            this.state.activeTool.type === "laser"
+            (this.state.activeTool.type === "laser" ||
+              this.state.activeTool.type === "annotation")
           ) {
             this.setActiveTool({
               type: this.state.preferredSelectionTool.type,
@@ -5815,7 +5831,8 @@ class App extends React.Component<AppProps, AppState> {
     if (event.key === KEYS.SPACE) {
       if (
         (this.state.viewModeEnabled &&
-          this.state.activeTool.type !== "laser") ||
+          this.state.activeTool.type !== "laser" &&
+          this.state.activeTool.type !== "annotation") ||
         this.state.openDialog?.name === "elementLinkSelector"
       ) {
         this.cursor.set(CURSOR_TYPE.GRAB);
@@ -7906,12 +7923,13 @@ class App extends React.Component<AppProps, AppState> {
     }
 
     const isPressingAnyButton = Boolean(event.buttons);
-    const isLaserTool = this.state.activeTool.type === "laser";
+    const isLaserLikeTool =
+      this.state.activeTool.type === "laser" ||
+      this.state.activeTool.type === "annotation";
     if (
       isPressingAnyButton ||
-      // checking against laser so that if you mouseover with a laser tool
-      // over a link/embeddable, we change the cursor
-      (!isLaserTool &&
+      // Laser-like tools retain link/embed hover interaction.
+      (!isLaserLikeTool &&
         this.state.activeTool.type !== "selection" &&
         this.state.activeTool.type !== "lasso" &&
         this.state.activeTool.type !== "text" &&
@@ -8038,7 +8056,7 @@ class App extends React.Component<AppProps, AppState> {
     }
 
     if (!this.applyElementLinkHoverAffordance()) {
-      if (isLaserTool) {
+      if (isLaserLikeTool) {
         return;
       }
       if (
@@ -8348,9 +8366,12 @@ class App extends React.Component<AppProps, AppState> {
     }
 
     this.maybeCleanupAfterMissingPointerUp(event.nativeEvent);
-    // laser pointer is a presentation aid, not an edit — using it while
-    // following someone shouldn't break follow
-    if (this.state.activeTool.type !== "laser") {
+    // Laser-like tools are presentation aids, not edits — using them while
+    // following someone shouldn't break follow.
+    if (
+      this.state.activeTool.type !== "laser" &&
+      this.state.activeTool.type !== "annotation"
+    ) {
       this.requestUnfollow();
     }
 
@@ -8735,10 +8756,14 @@ class App extends React.Component<AppProps, AppState> {
         pointerDownState,
         this.state.activeTool.type,
       );
-    } else if (this.state.activeTool.type === "laser") {
+    } else if (
+      this.state.activeTool.type === "laser" ||
+      this.state.activeTool.type === "annotation"
+    ) {
       this.laserTrails.startPath(
         pointerDownState.lastCoords.x,
         pointerDownState.lastCoords.y,
+        this.state.activeTool.type,
       );
     } else if (this.state.activeTool.type === "autoshape") {
       this.drawShape.handlePointerDown(pointerDownState);
@@ -10573,8 +10598,15 @@ class App extends React.Component<AppProps, AppState> {
         return;
       }
 
-      if (this.state.activeTool.type === "laser") {
-        this.laserTrails.addPointToPath(pointerCoords.x, pointerCoords.y);
+      if (
+        this.state.activeTool.type === "laser" ||
+        this.state.activeTool.type === "annotation"
+      ) {
+        this.laserTrails.addPointToPath(
+          pointerCoords.x,
+          pointerCoords.y,
+          this.state.activeTool.type,
+        );
       }
 
       if (this.drawShape.handlePointerMove(pointerCoords)) {
@@ -12386,8 +12418,8 @@ class App extends React.Component<AppProps, AppState> {
         bindOrUnbindBindingElements(linearElements, this.scene, this.state);
       }
 
-      if (activeTool.type === "laser") {
-        this.laserTrails.endPath();
+      if (activeTool.type === "laser" || activeTool.type === "annotation") {
+        this.laserTrails.endPath(activeTool.type);
         return;
       }
 
