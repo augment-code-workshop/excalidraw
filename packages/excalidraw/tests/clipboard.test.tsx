@@ -93,6 +93,25 @@ beforeEach(async () => {
   });
 });
 
+describe("cut behavior", () => {
+  it("deletes a multi-element selection immediately without confirmation", () => {
+    const rectangles = [
+      API.createElement({ type: "rectangle" }),
+      API.createElement({ type: "rectangle" }),
+    ];
+    API.setElements(rectangles);
+    API.setSelectedElements(rectangles);
+    Object.assign(document, { execCommand: vi.fn(() => true) });
+
+    Keyboard.withModifierKeys({ ctrl: true }, () => {
+      Keyboard.keyPress(KEYS.X);
+    });
+
+    expect(document.querySelector(".confirm-dialog")).toBe(null);
+    expect(h.elements.every((element) => element.isDeleted)).toBe(true);
+  });
+});
+
 describe("general paste behavior", () => {
   it("should randomize seed on paste", async () => {
     const rectangle = API.createElement({ type: "rectangle" });
