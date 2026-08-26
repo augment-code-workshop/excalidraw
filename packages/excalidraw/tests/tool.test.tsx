@@ -125,6 +125,35 @@ describe("findShapeByKey()", () => {
   });
 });
 
+describe("main toolbar", () => {
+  it("groups eraser next to selection before drawing tools", async () => {
+    await render(<Excalidraw />);
+
+    const toolbar =
+      GlobalTestState.renderResult.container.querySelector(".App-toolbar")!;
+    const tools = Array.from(
+      toolbar.querySelectorAll<HTMLElement>(
+        '[data-testid^="toolbar-"]:not([data-testid="toolbar-lock"])',
+      ),
+      (button) => button.dataset.testid,
+    );
+
+    expect(tools).toEqual([
+      "toolbar-hand",
+      "toolbar-selection",
+      "toolbar-eraser",
+      "toolbar-rectangle",
+      "toolbar-diamond",
+      "toolbar-ellipse",
+      "toolbar-arrow",
+      "toolbar-line",
+      "toolbar-freedraw",
+      "toolbar-text",
+      "toolbar-image",
+    ]);
+  });
+});
+
 describe("props.activeTool (forced tool)", () => {
   const h = window.h;
   const mouse = new Pointer("mouse");
