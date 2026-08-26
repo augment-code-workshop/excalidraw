@@ -103,6 +103,9 @@ describe("contextMenu element", () => {
         contextMenu?.querySelector(`li[data-testid="${shortcutName}"]`),
       ).not.toBeNull();
     });
+    expect(
+      contextMenu?.querySelector('li[data-testid="duplicateSelection"]'),
+    ).toBeNull();
   });
 
   it("shows context menu for element", () => {
@@ -122,6 +125,7 @@ describe("contextMenu element", () => {
       "cut",
       "copy",
       "paste",
+      "duplicateSelection",
       "wrapSelectionInFrame",
       "copyStyles",
       "pasteStyles",
@@ -133,7 +137,6 @@ describe("contextMenu element", () => {
       "bringForward",
       "sendToBack",
       "bringToFront",
-      "duplicateSelection",
       "hyperlink",
       "copyElementLink",
       "toggleElementLock",
@@ -146,6 +149,13 @@ describe("contextMenu element", () => {
         contextMenu?.querySelector(`li[data-testid="${item}"]`),
       ).not.toBeNull();
     });
+    const contextMenuItemNames = Array.from(
+      contextMenuOptions ?? [],
+      (item) => item.getAttribute("data-testid"),
+    );
+    expect(contextMenuItemNames.indexOf("duplicateSelection")).toBe(
+      contextMenuItemNames.indexOf("paste") + 1,
+    );
   });
 
   it("shows context menu for element", () => {
