@@ -29,6 +29,7 @@ import { t } from "../i18n";
 import { getSelectedElements, isSomeElementSelected } from "../scene";
 import { TrashIcon } from "../components/icons";
 import { IconButton } from "../components/IconButton";
+import { activeConfirmDialogAtom } from "../components/ActiveConfirmDialogState";
 
 import { useStylesPanelMode } from "../components/App";
 
@@ -205,7 +206,7 @@ const handleGroupEditingState = (
   return appState;
 };
 
-export const actionDeleteSelected = register({
+export const actionDeleteSelected = register<{ confirmed?: boolean } | null>({
   name: "deleteSelectedElements",
   label: "labels.delete",
   icon: TrashIcon,
@@ -270,6 +271,16 @@ export const actionDeleteSelected = register({
         },
         captureUpdate: CaptureUpdateAction.IMMEDIATELY,
       };
+    }
+
+    const selectedElements = getSelectedElements(elements, appState);
+    if (
+      !formData?.confirmed &&
+      (selectedElements.length > 1 ||
+        selectedElements.some((element) => isFrameLikeElement(element)))
+    ) {
+      app.updateEditorAtom(activeConfirmDialogAtom, "deleteSelection");
+      return false;
     }
 
     let { elements: nextElements, appState: nextAppState } =

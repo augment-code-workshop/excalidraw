@@ -1,11 +1,13 @@
 import { actionClearCanvas } from "../actions";
-import { atom, useAtom } from "../editor-jotai";
+import { actionDeleteSelected } from "../actions/actionDeleteSelected";
+import { useAtom } from "../editor-jotai";
 import { t } from "../i18n";
 
 import { useExcalidrawActionManager } from "./App";
 import ConfirmDialog from "./ConfirmDialog";
+import { activeConfirmDialogAtom } from "./ActiveConfirmDialogState";
 
-export const activeConfirmDialogAtom = atom<"clearCanvas" | null>(null);
+export { activeConfirmDialogAtom } from "./ActiveConfirmDialogState";
 
 export const ActiveConfirmDialog = () => {
   const [activeConfirmDialog, setActiveConfirmDialog] = useAtom(
@@ -15,6 +17,23 @@ export const ActiveConfirmDialog = () => {
 
   if (!activeConfirmDialog) {
     return null;
+  }
+
+  if (activeConfirmDialog === "deleteSelection") {
+    return (
+      <ConfirmDialog
+        onConfirm={() => {
+          actionManager.executeAction(actionDeleteSelected, "ui", {
+            confirmed: true,
+          });
+          setActiveConfirmDialog(null);
+        }}
+        onCancel={() => setActiveConfirmDialog(null)}
+        title={t("deleteSelectionDialog.title")}
+      >
+        <p className="clear-canvas__content">{t("alerts.deleteSelection")}</p>
+      </ConfirmDialog>
+    );
   }
 
   if (activeConfirmDialog === "clearCanvas") {
